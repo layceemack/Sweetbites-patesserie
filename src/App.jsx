@@ -87,9 +87,13 @@ function Checkout({cart,setCart,subtotal,settings}){
   if(!supabase)return setError("The store database is not configured yet. Please contact the store.");
   setBusy(true);
   try{
-   const {data,error:fnError}=await supabase.functions.invoke("create-order",{body:{customer:form,items:cart.map(x=>({product_id:x.id,quantity:x.quantity}))}});
-   if(fnError)throw fnError;
-   if(data?.error)throw new Error(data.error);
+   const response = await fetch("/.netlify/functions/create-order", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({customer:form,items:cart.map(x=>({product_id:x.id,quantity:x.quantity}))})
+   });
+   const data = await response.json();
+   if (!response.ok || data?.error) throw new Error(data?.error || "Unable to place your order.");
    localStorage.setItem("sweetbites-last-order",JSON.stringify(data));
    setCart([]);nav("/order-success");
   }catch(err){setError(err.message||"We couldn't place your order. Please try again.");}
