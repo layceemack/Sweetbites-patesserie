@@ -1,0 +1,28 @@
+node_modules
+dist
+.env
+.netlify
+.DS_Store
+
+# Protect credentials and deployment secrets
+.env*
+!.env.example
+
+# Exclude temporary deployment files
+*.zip
+/extracted/
+node_modules/
+dist/
+.netlify/
+EOFcat >> .gitignore <<'EOF'
+
+# Protect credentials and deployment secrets
+.env*
+!.env.example
+
+# Exclude temporary deployment files
+*.zip
+/extracted/
+node_modules/
+dist/
+.netlify/
