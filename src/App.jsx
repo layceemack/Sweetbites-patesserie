@@ -4,11 +4,7 @@ import { ArrowRight, ShoppingBag, Plus, Minus, Trash2, Menu, X, CakeSlice, Insta
 import { supabase, requireSupabase } from "./supabase";
 
 const money = n => new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:0}).format(Number(n||0));
-const fallbackProducts = [
- {id:"sample-1",name:"Velvet Rose",description:"A tender red velvet sponge layered with silky cream cheese frosting.",price:28500,category:"Signature Cakes",serving_size:"6–8 servings",available:true,image_url:"https://images.unsplash.com/photo-1586788680434-30d324b2d46f?auto=format&fit=crop&w=1000&q=85"},
- {id:"sample-2",name:"Pistachio Cloud",description:"Delicate vanilla sponge, pistachio cream and a whisper of rose.",price:32000,category:"Signature Cakes",serving_size:"6–8 servings",available:true,image_url:"https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=1000&q=85"},
- {id:"sample-3",name:"Midnight Chocolate",description:"Deep cocoa layers, dark chocolate ganache and chocolate curls.",price:35000,category:"Signature Cakes",serving_size:"8–10 servings",available:true,image_url:"https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=1000&q=85"}
-];
+const fallbackProducts = [];
 
 function App(){
  const [products,setProducts]=useState([]);
@@ -21,7 +17,7 @@ function App(){
  useEffect(()=>{loadStore();},[]);
  async function loadStore(){
    try{
-     if(!supabase){setProducts(fallbackProducts);setLoading(false);return;}
+     if(!supabase){setProducts([]);setLoading(false);return;}
      const [{data:p,error:pe},{data:s,error:se}]=await Promise.all([
        supabase.from("products").select("*").eq("available",true).order("created_at",{ascending:false}),
        supabase.from("store_settings").select("*").limit(1).maybeSingle()
@@ -29,7 +25,7 @@ function App(){
      if(pe) throw pe;
      setProducts(p||[]);
      if(!se&&s)setSettings(s);
-   }catch(e){console.error(e);setProducts(fallbackProducts);}
+   }catch(e){console.error(e);setProducts([]);}
    finally{setLoading(false);}
  }
  function add(item){setCart(old=>{const found=old.find(x=>x.id===item.id);return found?old.map(x=>x.id===item.id?{...x,quantity:x.quantity+1}:x):[...old,{...item,quantity:1}];});setToast("Added to your bag");setTimeout(()=>setToast(""),2200);}
