@@ -1,8 +1,14 @@
 import { createClient } from "@supabase/supabase-js";
 import nodemailer from "nodemailer";
 
+// CORS origins must be scheme + host only, so strip any path (e.g. "/checkout") from SITE_URL.
+const allowedOrigin = (() => {
+  try { return process.env.SITE_URL ? new URL(process.env.SITE_URL).origin : "*"; }
+  catch { return "*"; }
+})();
+
 export const headers = {
-  "Access-Control-Allow-Origin": process.env.SITE_URL || "*",
+  "Access-Control-Allow-Origin": allowedOrigin,
   "Access-Control-Allow-Headers": "Content-Type, Authorization",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Content-Type": "application/json"
